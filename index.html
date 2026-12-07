@@ -45,7 +45,9 @@ progress{width:100%;height:6px;accent-color:var(--accent)}
 #tag{position:absolute;top:12px;left:14px;font-size:13px;color:var(--muted)}
 #big{font:600 112px/1.2 var(--kana)}
 #big.latin{font:700 72px/1.2 var(--text)}
-#sub{font-size:16px;color:var(--seal);min-height:24px}
+#sub{font-size:16px;color:var(--seal);min-height:24px;padding-inline:12px;text-align:center}
+#big{white-space:nowrap}
+[hidden]{display:none!important}
 .answers button{flex:1;padding:14px;font-size:16px}
 #miss{border-color:var(--seal);color:var(--seal)}
 #hit{border-color:var(--ok);color:var(--ok)}
@@ -59,8 +61,10 @@ h2{font-size:15px;margin:16px 0 0}
 </style>
 <main>
 <h1>かな · カナ Flashcards</h1>
+<div class="row" id="mode" aria-label="Sessão"></div>
 <div class="row" id="script" aria-label="Silabário"></div>
 <div class="row" id="groups" aria-label="Grupos"></div>
+<div class="row" id="lens" aria-label="Tamanho das palavras"></div>
 <div class="row" id="dir" aria-label="Direção"></div>
 <div class="status"><span id="count"></span><span id="errors"></span></div>
 <progress id="bar" value="0" max="1" aria-label="Progresso"></progress>
@@ -79,12 +83,28 @@ yoon:[]};
 for(const [k,r] of [['き','ky'],['し','sh'],['ち','ch'],['に','ny'],['ひ','hy'],['み','my'],['り','ry'],['ぎ','gy'],['じ','j'],['び','by'],['ぴ','py']])
  [['ゃ','a'],['ゅ','u'],['ょ','o']].forEach(([s,v])=>DATA.yoon.push([k+s,r+v]));
 const kata=s=>[...s].map(c=>String.fromCharCode(c.charCodeAt(0)+96)).join('');
-let state={script:'b',groups:['basic'],dir:'kr'};
+const WORDS={
+ h:{1:`め:olho て:mão き:árvore ひ:fogo は:dente ち:sangue え:desenho ゆ:água_quente け:pelo ね:raiz と:porta わ:roda こ:criança す:vinagre`,2:`ねこ:gato いぬ:cachorro やま:montanha かわ:rio うみ:mar そら:céu はな:flor あめ:chuva ゆき:neve とり:pássaro ほん:livro みず:água くち:boca みみ:orelha いえ:casa すし:sushi ひと:pessoa つき:lua ほし:estrela もり:floresta`,3:`さくら:cerejeira くるま:carro つくえ:escrivaninha さかな:peixe からだ:corpo あたま:cabeça こころ:coração,_sentimento みどり:verde たまご:ovo めがね:óculos うさぎ:coelho きつね:raposa とけい:relógio くすり:remédio やさい:verduras_e_legumes でんわ:telefone かぞく:família しゃしん:fotografia おとこ:homem おんな:mulher`,4:`ともだち:amigo ひまわり:girassol にわとり:galinha むらさき:roxo かみなり:trovão くだもの:fruta のみもの:bebida たべもの:comida てぶくろ:luvas せんせい:professor おとうと:irmão_mais_novo いもうと:irmã_mais_nova にほんご:língua_japonesa あさがお:ipomeia_(flor) かまきり:louva-a-deus`},
+ k:{1:`カ:mosquito ガ:mariposa ウ:cormorão ド:dó_(nota_musical) レ:ré_(nota_musical) ミ:mi_(nota_musical) ソ:sol_(nota_musical) ラ:lá_(nota_musical) シ:si_(nota_musical)`,2:`パン:pão ペン:caneta バス:ônibus ドア:porta ピザ:pizza ガム:chiclete メモ:anotação ハム:presunto ジャム:geleia パパ:papai ママ:mamãe ゴム:borracha ビル:prédio ヘビ:cobra サル:macaco クマ:urso ワニ:jacaré,_crocodilo ゴマ:gergelim`,3:`カメラ:câmera トマト:tomate バナナ:banana テレビ:televisão ホテル:hotel ラジオ:rádio ピアノ:piano メロン:melão レモン:limão ワイン:vinho ミルク:leite サラダ:salada パンダ:panda キリン:girafa ズボン:calça マスク:máscara トイレ:banheiro ガラス:vidro バイク:moto コアラ:coala`,4:`アメリカ:Estados_Unidos,_América ブラジル:Brasil イタリア:Itália エアコン:ar-condicionado パソコン:computador リモコン:controle_remoto ハンカチ:lenço アルバム:álbum オレンジ:laranja トランプ:baralho ピンポン:pingue-pongue ライオン:leão ペンギン:pinguim ネクタイ:gravata アイロン:ferro_de_passar エプロン:avental ガソリン:gasolina サンダル:sandália`},
+};
+const hira=s=>[...s].map(c=>c>='ァ'&&c<='ヶ'?String.fromCharCode(c.charCodeAt(0)-96):c).join('');
+const ROMA=Object.fromEntries([...DATA.basic,...DATA.daku,...DATA.yoon]);
+const romaji=w=>hira(w).match(/.[ゃゅょ]?/g).map(m=>ROMA[m]).join('');
+let state={script:'b',groups:['basic'],dir:'kr',mode:'letters',lens:[1,2]};
 try{Object.assign(state,JSON.parse(localStorage.getItem('kana')||'{}'))}catch(e){}
 const $=id=>document.getElementById(id);
 let queue=[],total=0,done=0,errors=0,flipped=false;
 function deck(){
  const out=[];
+ if(state.mode==='words'){
+  for(const [key,name] of [['h','Hiragana'],['k','Katakana']]){
+   if(state.script!=='b'&&state.script!==key)continue;
+   for(const n of state.lens)for(const p of WORDS[key][n].split(' ')){
+    const [k,m]=p.split(':');out.push({k,r:romaji(k),s:name,note:m.replace(/_/g,' '),word:true});
+   }
+  }
+  return out;
+ }
  for(const g of state.groups)for(const [k,r] of DATA[g]){
   const note=k==='ぢ'||k==='づ'?'linha do D':k==='を'?'também se lê "o"':'';
   if(state.script!=='k')out.push({k,r,s:'Hiragana',note});
@@ -104,12 +124,18 @@ function render(){
  $('bar').max=total;$('bar').value=done;
  $('miss').disabled=$('hit').disabled=!c||!flipped;
  $('miss').style.opacity=$('hit').style.opacity=!c||!flipped?.45:1;
- if(!c){$('tag').textContent='';$('big').className='latin';$('big').textContent='Fim!';$('sub').textContent='Toque para recomeçar';return}
+ if(!c){$('big').style.fontSize='';$('tag').textContent='';$('big').className='latin';$('big').textContent='Fim!';$('sub').textContent='Toque para recomeçar';return}
  const showKana=kr!==flipped;
  $('tag').textContent=c.s+(!kr&&c.note==='linha do D'?' · linha do D':'');
  $('big').className=showKana?'':'latin';
  $('big').textContent=showKana?c.k:c.r;
- $('sub').textContent=flipped?(kr?c.k:c.r)+(c.note?' · '+c.note:''):'';
+ $('sub').textContent=flipped?(kr?c.k:c.r)+(c.note?' · '+c.note:''):c.word&&!kr?c.note:'';
+ fit();
+}
+function fit(){
+ const b=$('big');b.style.fontSize='';
+ const room=$('card').clientWidth-32,w=b.offsetWidth;
+ if(w>room)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*room/w+'px';
 }
 function flip(){if(!queue.length)return restart();flipped=!flipped;render()}
 function answer(ok){
@@ -122,12 +148,18 @@ function controls(){
  const make=(id,opts,on,click)=>{$(id).replaceChildren(...opts.map(([v,l])=>{
   const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',on(v));
   b.onclick=()=>{click(v);try{localStorage.setItem('kana',JSON.stringify(state))}catch(e){}controls();restart()};return b}))};
+ make('mode',[['letters','Letras'],['words','Palavras']],v=>state.mode===v,v=>state.mode=v);
+ $('groups').hidden=state.mode==='words';$('lens').hidden=state.mode!=='words';
+ make('lens',[1,2,3,4].map(n=>[n,n+(n>1?' sílabas':' sílaba')]),v=>state.lens.includes(v),v=>{
+  const l=state.lens;if(!l.includes(v))l.push(v);else if(l.length>1)l.splice(l.indexOf(v),1)});
  make('script',[['h','Hiragana'],['k','Katakana'],['b','Os dois']],v=>state.script===v,v=>state.script=v);
  make('groups',[['basic','Básicos'],['daku','Dakuten ゛゜'],['yoon','Combinações']],v=>state.groups.includes(v),v=>{
   const g=state.groups;if(!g.includes(v))g.push(v);else if(g.length>1)g.splice(g.indexOf(v),1)});
  make('dir',[['kr','Kana → romaji'],['rk','Romaji → kana']],v=>state.dir===v,v=>state.dir=v);
 }
 $('card').onclick=flip;$('hit').onclick=()=>answer(true);$('miss').onclick=()=>answer(false);$('restart').onclick=restart;
+addEventListener('resize',()=>queue.length&&fit());
+document.fonts&&document.fonts.ready.then(()=>queue.length&&fit());
 addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')answer(true);else if(e.key==='ArrowLeft')answer(false);
  else if(e.key===' '&&!e.target.closest('button,summary')){e.preventDefault();flip()}
