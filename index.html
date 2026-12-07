@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flashcards de Kana</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kana">
+<meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101626" media="(prefers-color-scheme: dark)">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#eef1f6}
+@media (prefers-color-scheme:dark){:root{background:#101626}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0}
+@font-face{font-family:'Klee One';font-weight:600;font-display:swap;src:url(klee-one-japanese-600.woff2) format('woff2');unicode-range:U+3000-30FF,U+2190-2193}
+@font-face{font-family:'Klee One';font-weight:600;font-display:swap;src:url(klee-one-latin-600.woff2) format('woff2');unicode-range:U+0020-024F,U+2000-206F,U+2190-2193}
+@font-face{font-family:'Zen Kaku Gothic New';font-weight:400;font-display:swap;src:url(zen-kaku-gothic-new-japanese-400.woff2) format('woff2');unicode-range:U+3000-30FF,U+2190-2193}
+@font-face{font-family:'Zen Kaku Gothic New';font-weight:400;font-display:swap;src:url(zen-kaku-gothic-new-latin-400.woff2) format('woff2');unicode-range:U+0020-024F,U+2000-206F,U+2190-2193}
+@font-face{font-family:'Zen Kaku Gothic New';font-weight:700;font-display:swap;src:url(zen-kaku-gothic-new-japanese-700.woff2) format('woff2');unicode-range:U+3000-30FF,U+2190-2193}
+@font-face{font-family:'Zen Kaku Gothic New';font-weight:700;font-display:swap;src:url(zen-kaku-gothic-new-latin-700.woff2) format('woff2');unicode-range:U+0020-024F,U+2000-206F,U+2190-2193}
+</style>
+</head>
+<body>
+<style>
+/* layout: coluna única: filtros, carta grande, botões de resposta, tabela de consulta */
+:root{--bg:#eef1f6;--card:#fff;--fg:#17223b;--muted:#5a657d;--line:#cbd3e1;--accent:#27408b;--on:#fff;--seal:#b3362c;--ok:#1f6f50;
+--kana:'Klee One','Hiragino Maru Gothic Pro',serif;--text:'Zen Kaku Gothic New',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101626;--card:#1a2338;--fg:#e8ecf5;--muted:#9ca8c2;--line:#34405c;--accent:#9db2ff;--on:#101626;--seal:#ff8b7e;--ok:#6fd3a8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101626;--card:#1a2338;--fg:#e8ecf5;--muted:#9ca8c2;--line:#34405c;--accent:#9db2ff;--on:#101626;--seal:#ff8b7e;--ok:#6fd3a8;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--text)}
+main{max-width:520px;margin:0 auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font:600 28px var(--kana);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 14px var(--text);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button:active:not(:disabled){transform:scale(.98)}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+.status{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+progress{width:100%;height:6px;accent-color:var(--accent)}
+#card{height:300px;width:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid var(--accent);border-radius:14px}
+#tag{position:absolute;top:12px;left:14px;font-size:13px;color:var(--muted)}
+#big{font:600 112px/1.2 var(--kana)}
+#big.latin{font:700 72px/1.2 var(--text)}
+#sub{font-size:16px;color:var(--seal);min-height:24px}
+.answers button{flex:1;padding:14px;font-size:16px}
+#miss{border-color:var(--seal);color:var(--seal)}
+#hit{border-color:var(--ok);color:var(--ok)}
+.hint{font-size:13px;color:var(--muted);margin:0}
+summary{cursor:pointer;font-weight:700;padding-block:10px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:center;padding:4px}
+.cell b{display:block;font:600 22px var(--kana)}
+.cell span{font-size:13px;color:var(--muted)}
+h2{font-size:15px;margin:16px 0 0}
+</style>
+<main>
+<h1>かな · カナ Flashcards</h1>
+<div class="row" id="script" aria-label="Silabário"></div>
+<div class="row" id="groups" aria-label="Grupos"></div>
+<div class="row" id="dir" aria-label="Direção"></div>
+<div class="status"><span id="count"></span><span id="errors"></span></div>
+<progress id="bar" value="0" max="1" aria-label="Progresso"></progress>
+<button id="card" aria-live="polite"><span id="tag"></span><span id="big"></span><span id="sub"></span></button>
+<div class="row answers"><button id="miss">Errei, repetir</button><button id="hit">Acertei</button></div>
+<div class="row"><button id="restart">Embaralhar e recomeçar</button></div>
+<p class="hint">Toque na carta para virar. Depois marque se acertou ou errou.</p>
+<details><summary>Tabela de consulta</summary><div id="table"></div></details>
+</main>
+<script>
+const parse=s=>s.trim().split(/\s+/).map(p=>p.split(':'));
+const DATA={
+basic:parse(`あ:a い:i う:u え:e お:o か:ka き:ki く:ku け:ke こ:ko さ:sa し:shi す:su せ:se そ:so た:ta ち:chi つ:tsu て:te と:to な:na に:ni ぬ:nu ね:ne の:no は:ha ひ:hi ふ:fu へ:he ほ:ho ま:ma み:mi む:mu め:me も:mo や:ya ゆ:yu よ:yo ら:ra り:ri る:ru れ:re ろ:ro わ:wa を:wo ん:n`),
+daku:parse(`が:ga ぎ:gi ぐ:gu げ:ge ご:go ざ:za じ:ji ず:zu ぜ:ze ぞ:zo だ:da ぢ:ji づ:zu で:de ど:do ば:ba び:bi ぶ:bu べ:be ぼ:bo ぱ:pa ぴ:pi ぷ:pu ぺ:pe ぽ:po`),
+yoon:[]};
+for(const [k,r] of [['き','ky'],['し','sh'],['ち','ch'],['に','ny'],['ひ','hy'],['み','my'],['り','ry'],['ぎ','gy'],['じ','j'],['び','by'],['ぴ','py']])
+ [['ゃ','a'],['ゅ','u'],['ょ','o']].forEach(([s,v])=>DATA.yoon.push([k+s,r+v]));
+const kata=s=>[...s].map(c=>String.fromCharCode(c.charCodeAt(0)+96)).join('');
+let state={script:'b',groups:['basic'],dir:'kr'};
+try{Object.assign(state,JSON.parse(localStorage.getItem('kana')||'{}'))}catch(e){}
+const $=id=>document.getElementById(id);
+let queue=[],total=0,done=0,errors=0,flipped=false;
+function deck(){
+ const out=[];
+ for(const g of state.groups)for(const [k,r] of DATA[g]){
+  const note=k==='ぢ'||k==='づ'?'linha do D':k==='を'?'também se lê "o"':'';
+  if(state.script!=='k')out.push({k,r,s:'Hiragana',note});
+  if(state.script!=='h')out.push({k:kata(k),r,s:'Katakana',note});
+ }
+ return out;
+}
+function restart(){
+ queue=deck();
+ for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}
+ total=queue.length;done=0;errors=0;flipped=false;render();
+}
+function render(){
+ const c=queue[0],kr=state.dir==='kr';
+ $('count').textContent=done+' de '+total+' aprendidos';
+ $('errors').textContent='Erros: '+errors;
+ $('bar').max=total;$('bar').value=done;
+ $('miss').disabled=$('hit').disabled=!c||!flipped;
+ $('miss').style.opacity=$('hit').style.opacity=!c||!flipped?.45:1;
+ if(!c){$('tag').textContent='';$('big').className='latin';$('big').textContent='Fim!';$('sub').textContent='Toque para recomeçar';return}
+ const showKana=kr!==flipped;
+ $('tag').textContent=c.s+(!kr&&c.note==='linha do D'?' · linha do D':'');
+ $('big').className=showKana?'':'latin';
+ $('big').textContent=showKana?c.k:c.r;
+ $('sub').textContent=flipped?(kr?c.k:c.r)+(c.note?' · '+c.note:''):'';
+}
+function flip(){if(!queue.length)return restart();flipped=!flipped;render()}
+function answer(ok){
+ if(!flipped||!queue.length)return;
+ const c=queue.shift();
+ if(ok)done++;else{errors++;queue.splice(Math.min(4,queue.length),0,c)}
+ flipped=false;render();
+}
+function controls(){
+ const make=(id,opts,on,click)=>{$(id).replaceChildren(...opts.map(([v,l])=>{
+  const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',on(v));
+  b.onclick=()=>{click(v);try{localStorage.setItem('kana',JSON.stringify(state))}catch(e){}controls();restart()};return b}))};
+ make('script',[['h','Hiragana'],['k','Katakana'],['b','Os dois']],v=>state.script===v,v=>state.script=v);
+ make('groups',[['basic','Básicos'],['daku','Dakuten ゛゜'],['yoon','Combinações']],v=>state.groups.includes(v),v=>{
+  const g=state.groups;if(!g.includes(v))g.push(v);else if(g.length>1)g.splice(g.indexOf(v),1)});
+ make('dir',[['kr','Kana → romaji'],['rk','Romaji → kana']],v=>state.dir===v,v=>state.dir=v);
+}
+$('card').onclick=flip;$('hit').onclick=()=>answer(true);$('miss').onclick=()=>answer(false);$('restart').onclick=restart;
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight')answer(true);else if(e.key==='ArrowLeft')answer(false);
+ else if(e.key===' '&&!e.target.closest('button,summary')){e.preventDefault();flip()}
+});
+for(const [g,name] of [['basic','Básicos'],['daku','Dakuten e handakuten'],['yoon','Combinações']]){
+ const h=document.createElement('h2');h.textContent=name+' (hiragana / katakana)';
+ const d=document.createElement('div');d.className='grid';
+ for(const [k,r] of DATA[g]){
+  const c=document.createElement('div');c.className='cell';c.innerHTML='<b>'+k+'</b><b>'+kata(k)+'</b><span>'+r+'</span>';
+  if(g==='basic'){const col={ya:1,yu:3,yo:5,wa:1,wo:5}[r];if(col)c.style.gridColumn=col}
+  d.append(c);
+ }
+ if(g==='yoon')d.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
+ $('table').append(h,d);
+}
+controls();restart();
+</script>
+<p id="offline" style="text-align:center;font-size:13px;color:var(--muted);margin:0 16px 24px" role="status">Preparando uso sem internet…</p>
+<script>
+const off=document.getElementById('offline');
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)
+  .then(()=>off.textContent='Pronto para usar sem internet.')
+  .catch(()=>off.textContent='Não foi possível preparar o uso sem internet. Recarregue com conexão.');
+}else off.textContent='Este navegador não permite uso sem internet.';
+</script>
+</body>
+</html>
