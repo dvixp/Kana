@@ -48,6 +48,7 @@ progress{width:100%;height:6px;accent-color:var(--accent)}
 #sub{font-size:16px;color:var(--seal);min-height:24px;padding-inline:12px;text-align:center}
 #big{white-space:nowrap}
 [hidden]{display:none!important}
+#say{flex:1;padding:12px;font-size:16px;border-color:var(--accent);color:var(--accent)}
 .answers button{flex:1;padding:14px;font-size:16px}
 #miss{border-color:var(--seal);color:var(--seal)}
 #hit{border-color:var(--ok);color:var(--ok)}
@@ -69,6 +70,8 @@ h2{font-size:15px;margin:16px 0 0}
 <div class="status"><span id="count"></span><span id="errors"></span></div>
 <progress id="bar" value="0" max="1" aria-label="Progresso"></progress>
 <button id="card" aria-live="polite"><span id="tag"></span><span id="big"></span><span id="sub"></span></button>
+<div class="row" id="audio"><button id="say" type="button">🔊 Ouvir pronúncia</button></div>
+<p class="hint" id="voicemsg" role="status" hidden></p>
 <div class="row answers"><button id="miss">Errei, repetir</button><button id="hit">Acertei</button></div>
 <div class="row"><button id="restart">Embaralhar e recomeçar</button></div>
 <p class="hint">Toque na carta para virar. Depois marque se acertou ou errou.</p>
@@ -119,6 +122,7 @@ function restart(){
 }
 function render(){
  const c=queue[0],kr=state.dir==='kr';
+ $('audio').hidden=!c||!c.word;warn('');
  $('count').textContent=done+' de '+total+' aprendidos';
  $('errors').textContent='Erros: '+errors;
  $('bar').max=total;$('bar').value=done;
@@ -131,6 +135,23 @@ function render(){
  $('big').textContent=showKana?c.k:c.r;
  $('sub').textContent=flipped?(kr?c.k:c.r)+(c.note?' · '+c.note:''):c.word&&!kr?c.note:'';
  fit();
+}
+const tts='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window?window.speechSynthesis:null;
+const jaVoices=()=>tts.getVoices().filter(v=>/^ja([-_]|$)/i.test(v.lang));
+if(tts)tts.getVoices();
+function warn(t){$('voicemsg').textContent=t;$('voicemsg').hidden=!t}
+function say(){
+ const c=queue[0];if(!c||!c.word)return;
+ if(!tts)return warn('Este navegador não reproduz áudio. Abra no Safari.');
+ const voices=jaVoices();
+ if(!voices.length&&tts.getVoices().length)return warn('Nenhuma voz em japonês foi encontrada neste aparelho.');
+ warn('');tts.cancel();
+ /* sílaba única vai em katakana para は não ser lida como a partícula "wa" */
+ const u=new SpeechSynthesisUtterance([...c.k].length===1?kata(hira(c.k)):c.k);
+ u.lang='ja-JP';u.rate=.8;
+ const v=voices.find(v=>v.localService)||voices[0];if(v)u.voice=v;
+ u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')warn('Não foi possível reproduzir o áudio. Tente de novo.')};
+ tts.speak(u);
 }
 function fit(){
  const b=$('big');b.style.fontSize='';
@@ -157,7 +178,7 @@ function controls(){
   const g=state.groups;if(!g.includes(v))g.push(v);else if(g.length>1)g.splice(g.indexOf(v),1)});
  make('dir',[['kr','Kana → romaji'],['rk','Romaji → kana']],v=>state.dir===v,v=>state.dir=v);
 }
-$('card').onclick=flip;$('hit').onclick=()=>answer(true);$('miss').onclick=()=>answer(false);$('restart').onclick=restart;
+$('card').onclick=flip;$('hit').onclick=()=>answer(true);$('miss').onclick=()=>answer(false);$('restart').onclick=restart;$('say').onclick=say;
 addEventListener('resize',()=>queue.length&&fit());
 document.fonts&&document.fonts.ready.then(()=>queue.length&&fit());
 addEventListener('keydown',e=>{
