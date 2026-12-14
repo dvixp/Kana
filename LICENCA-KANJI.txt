@@ -1,3 +1,5 @@
 Dados de kanji: KANJIDIC2, (c) Electronic Dictionary Research and Development Group (EDRDG),
 licenca CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Adaptados: selecao, formatacao e traducoes complementares.
 https://www.edrdg.org/
+
+Decomposicao dos kanji (radical e parte fonetica): CHISE IDS / cjkvi-ids (https://github.com/cjkvi/cjkvi-ids), licenca GPLv2. Classificacao automatica.
